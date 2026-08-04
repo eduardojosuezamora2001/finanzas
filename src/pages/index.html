@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clasificador de Gastos por Rubro</title>
+<link rel="stylesheet" href="../styles/main.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead__top">
+    <div>
+      <h1 class="masthead__title">Clasificador de <span>Gastos</span></h1>
+      <p class="masthead__subtitle">Carga los reportes de gastos en CSV, extrae el rubro contable a partir de la descripción y genera el reporte de cierre.</p>
+    </div>
+    <div class="masthead__folio">Expediente local · sin conexión a servidor<br>Los archivos no salen de este navegador</div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Pasos del proceso">
+    <button class="tab" role="tab" data-target="panel-cargar" aria-selected="true"><span class="tab__num">01</span>Cargar</button>
+    <button class="tab" role="tab" data-target="panel-clasificar" aria-selected="false"><span class="tab__num">02</span>Clasificar</button>
+    <button class="tab" role="tab" data-target="panel-reporte" aria-selected="false"><span class="tab__num">03</span>Reporte</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ================= PANEL 1: CARGAR ================= -->
+  <section id="panel-cargar" class="tab-panel is-active">
+    <div class="panel-head">
+      <div>
+        <h2>Cargar archivos CSV</h2>
+        <p>Se admite más de un archivo a la vez. Se reconocen automáticamente columnas como <em>fecha</em>, <em>descripción / detalle / concepto</em> y <em>monto / importe / total</em>.</p>
+      </div>
+    </div>
+
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Cargar archivos CSV">
+      <div class="dropzone__icon">⤒</div>
+      <p class="dropzone__text"><strong>Hace clic para elegir</strong> o arrastra aquí tus archivos .csv</p>
+    </div>
+    <input type="file" id="file-input" accept=".csv,text/csv" multiple class="sr-only" aria-hidden="true">
+
+    <ul class="file-list" id="file-list"></ul>
+    <p class="empty-state" id="empty-files">Todavía no has cargado ningún archivo.</p>
+
+    <div class="actions-row">
+      <button class="btn btn--danger" id="btn-limpiar" type="button">Quitar todos los archivos</button>
+    </div>
+  </section>
+
+  <!-- ================= PANEL 2: CLASIFICAR ================= -->
+  <section id="panel-clasificar" class="tab-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Revisar clasificación</h2>
+        <p>Cada fila muestra el rubro detectado y las palabras clave que lo originaron. Puedes corregir el rubro manualmente con el selector.</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="field">
+        <label for="search-input">Buscar</label>
+        <input type="text" id="search-input" placeholder="Descripción o archivo…">
+      </div>
+      <div class="field">
+        <label for="rubro-filter">Filtrar por rubro</label>
+        <select id="rubro-filter"></select>
+      </div>
+      <span class="count-pill" id="table-count">0 gasto(s)</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Archivo</th>
+            <th>Fecha</th>
+            <th>Descripción / palabras clave</th>
+            <th>Monto</th>
+            <th>Rubro</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <p class="empty-state" id="empty-table">No hay gastos para mostrar todavía — carga un CSV en el paso 1.</p>
+  </section>
+
+  <!-- ================= PANEL 3: REPORTE ================= -->
+  <section id="panel-reporte" class="tab-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Reporte por rubro</h2>
+        <p>Resumen listo para el cierre contable. Descárgalo como CSV para incorporarlo a tu expediente.</p>
+      </div>
+    </div>
+
+    <div class="summary-grid" id="summary-grid"></div>
+
+    <div class="bars" id="bars"></div>
+
+    <div class="table-wrap">
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th>Rubro</th>
+            <th class="num">Cantidad</th>
+            <th class="num">Monto total</th>
+            <th class="num">% del total</th>
+          </tr>
+        </thead>
+        <tbody id="report-body"></tbody>
+      </table>
+    </div>
+    <p class="empty-state" id="empty-report">Aún no hay datos clasificados.</p>
+
+    <div class="actions-row">
+      <button class="btn" id="btn-descargar-resumen" type="button" disabled>Descargar resumen por rubro (.csv)</button>
+      <button class="btn btn--ghost" id="btn-descargar-detalle" type="button" disabled>Descargar detalle clasificado (.csv)</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>Clasificador de Gastos — herramienta local, HTML/CSS/JS puro. Ningún dato se envía a internet.</footer>
+
+<script src="../js/csvParser.js"></script>
+<script src="../js/classifier.js"></script>
+<script src="../js/report.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/app.js"></script>
+</body>
+</html>
