@@ -3,9 +3,11 @@ const fileInput = document.getElementById("file-input");
 const fileList = document.getElementById("file-list");
 const emptyFiles = document.getElementById("empty-files");
 const btnLimpiar = document.getElementById("btn-limpiar");
-
+const btnDescargarResumen = document.getElementById("btn-descargar-resumen"); // NUEVO
+const btnDescargarDetalle = document.getElementById("btn-descargar-detalle"); // NUEVO
+const tableBody = document.getElementById("table-body"); // NUEVO
 let archivos = [];
-let gastos = [];   // <-- NUEVO: aquí quedan los datos ya extraídos y clasificados
+let gastos = [];
 let nextId = 1;
 
 // Alias de encabezados aceptados en los CSV (ver csvParser.js / README)
@@ -37,14 +39,14 @@ async function agregarArchivos(files) {
             if (yaExiste) continue;
 
             archivos.push(archivo);
-            await procesarArchivo(archivo); // <-- NUEVO: lee y clasifica el CSV
+            await procesarArchivo(archivo);
         }
     }
     mostrarArchivos();
-    actualizarVista(); // <-- NUEVO: repinta tabla y reporte con los datos nuevos
+    actualizarVista();
 }
 
-// NUEVO: lee el contenido del archivo como texto
+// Lee el contenido del archivo como texto
 function leerArchivo(archivo) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -54,7 +56,7 @@ function leerArchivo(archivo) {
     });
 }
 
-// NUEVO: aquí es donde realmente se extraen los datos del CSV
+// Aquí es donde realmente se extraen los datos del CSV
 async function procesarArchivo(archivo) {
     const texto = await leerArchivo(archivo);
     const { headers, records } = CsvParser.parse(texto);
@@ -86,11 +88,31 @@ async function procesarArchivo(archivo) {
     });
 }
 
-// NUEVO: manda los datos a la tabla (paso 2) y al reporte (paso 3)
+// Manda los datos a la tabla (paso 2) y al reporte (paso 3)
 function actualizarVista() {
     UI.renderTable(gastos);
     UI.renderReport(gastos);
+    actualizarBotonesDescarga(); // NUEVO
 }
+
+// NUEVO: activa o desactiva los botones de descarga según si hay datos
+function actualizarBotonesDescarga() {
+    const hayDatos = gastos.length > 0;
+    btnDescargarResumen.disabled = !hayDatos;
+    btnDescargarDetalle.disabled = !hayDatos;
+}
+
+// NUEVO: descarga el resumen por rubro
+btnDescargarResumen.addEventListener("click", () => {
+    if (gastos.length === 0) return;
+    Report.descargarResumen(gastos);
+});
+
+// NUEVO: descarga el detalle clasificado (fila por fila)
+btnDescargarDetalle.addEventListener("click", () => {
+    if (gastos.length === 0) return;
+    Report.descargarDetalle(gastos);
+});
 
 //Función para mostrar los archivos en la lista
 function mostrarArchivos() {
@@ -125,20 +147,20 @@ fileList.addEventListener("click", (event) => {
         const nombreArchivo = archivos[indice].name;
 
         archivos.splice(indice, 1);
-        gastos = gastos.filter(g => g.archivo !== nombreArchivo); // NUEVO: quita también sus gastos
+        gastos = gastos.filter(g => g.archivo !== nombreArchivo);
 
         mostrarArchivos();
-        actualizarVista(); // NUEVO
+        actualizarVista();
     }
 });
 
 //Función para limpiar la lista de archivos
 btnLimpiar.addEventListener("click", () => {
     archivos = [];
-    gastos = []; // NUEVO
+    gastos = [];
     fileInput.value = "";
     mostrarArchivos();
-    actualizarVista(); // NUEVO
+    actualizarVista();
 });
 
 //Arrastre de archivos
@@ -155,4 +177,18 @@ dropzone.addEventListener("drop", (event) => {
     event.preventDefault();
     dropzone.classList.remove("is-drag");
     agregarArchivos(event.dataTransfer.files);
+});
+// NUEVO: cuando el contador corrige el rubro manualmente en la tabla
+tableBody.addEventListener("change", (event) => {
+    const select = event.target.closest(".rubro-select");
+    if (!select) return;
+
+    const id = Number(select.dataset.id);
+    const gasto = gastos.find(g => g.id === id);
+
+    if (gasto) {
+        gasto.rubro = select.value;       // actualiza el dato real
+        gasto.palabrasClave = [];         // ya no aplica la detección automática
+        UI.renderReport(gastos);          // repinta solo el reporte (la tabla no hace falta)
+    }
 });
